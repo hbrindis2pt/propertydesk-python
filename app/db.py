@@ -37,6 +37,7 @@ def connection(path: Path):
     db = sqlite3.connect(path)
     db.row_factory = sqlite3.Row
     db.execute('PRAGMA foreign_keys = ON')
+    db.create_function('casefold', 1, str.casefold, deterministic=True)
     try:
         with db:
             yield db
@@ -53,13 +54,12 @@ def initialize(path: Path):
 
 
 def clients(path: Path, query: str):
-    # Escape LIKE wildcards to implement literal substring matching.
-    pattern = '%' + query.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'
+    # instr implements literal substring matching, including % and _.
     with connection(path) as db:
-        return db.execute('''SELECT c.*, COUNT(p.id) AS property_count FROM clients c
+        return db.execute("""SELECT c.*, COUNT(p.id) AS property_count FROM clients c
             LEFT JOIN properties p ON p.client_id = c.id
-            WHERE c.name LIKE ? ESCAPE '\\' OR c.email LIKE ? ESCAPE '\\'
-            GROUP BY c.id ORDER BY c.name COLLATE NOCASE''', (pattern, pattern)).fetchall()
+            WHERE instr(casefold(c.name), ?) > 0 OR instr(casefold(c.email), ?) > 0
+            GROUP BY c.id ORDER BY c.name COLLATE NOCASE""", (query.casefold(), query.casefold())).fetchall()
 
 
 def client_detail(path: Path, client_id: int):

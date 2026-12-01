@@ -103,3 +103,10 @@ def test_idempotent_seed(site):
     _,path=site
     db.initialize(path)
     assert db.stats(path)=={'clients':5,'properties':8,'available':4,'occupied':4}
+
+
+def test_unicode_case_insensitive_search(site):
+    c,path=site
+    with db.connection(path) as conn:
+        conn.execute('UPDATE clients SET name=? WHERE id=1',('Élena Vargas',))
+    assert ids(c.get('/clients',params={'q':'élENA'}),'client') == {1}
