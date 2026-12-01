@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}PropertyDesk{% endblock %} | PropertyDesk</title><link rel="stylesheet" href="{{ url_for('static', path='style.css') }}"></head>
+<body><a class="skip" href="#main">Skip to content</a><aside><a class="brand" href="/"><span class="logo" aria-hidden="true">P</span><span>PropertyDesk<small>PORTFOLIO WORKSPACE</small></span></a>
+<nav aria-label="Main navigation">{% for key,label,href,symbol in [('dashboard','Overview','/','▦'),('clients','Clients','/clients','◎'),('properties','Properties','/properties','⌂')] %}<a href="{{ href }}" {% if section == key %}aria-current="page"{% endif %}><span aria-hidden="true">{{ symbol }}</span>{{ label }}</a>{% endfor %}</nav><div class="sidebar-note"><span class="dot"></span> Demo workspace<br><small>Fictional data · Read only</small></div></aside>
+<div class="workspace"><header><span>Workspace <span class="slash">/</span> {{ section|capitalize }}</span><span class="tag">INTERNAL DEMO</span></header><main id="main" tabindex="-1">{% block content %}{% endblock %}<footer>PropertyDesk · v1.0 demo · All records are fictional.</footer></main></div></body></html>
