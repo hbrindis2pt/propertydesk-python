@@ -7,6 +7,7 @@ Small, read-only real-estate intranet demo. All records are fictional. Python 3.
 ```bash
 python -m venv .venv
 source .venv/bin/activate   # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip==26.2
 python -m pip install -r requirements-dev.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
@@ -19,11 +20,14 @@ python -m pytest -q
 
 The app is unauthenticated, read-only, and local-only by design; do not expose it publicly or enter real customer data.
 
+Upgrade pip inside each newly created environment before installing dependencies. For a runtime-only installation, use `requirements.txt`; `requirements-dev.txt` also installs the test tools. FastAPI and Starlette are pinned together for compatibility and the security fixes described in [Security remediation](docs/security-remediation.md).
+
 ## Project documents
 
 - [Specifications](docs/specifications.md)
 - [Architecture](docs/architecture.md)
 - [Acceptance criteria](docs/acceptance.md)
+- [Security remediation](docs/security-remediation.md)
 - [Agent instructions](AGENTS.md)
 
 ## Workflow
