@@ -28,7 +28,22 @@ Upgrade pip inside each newly created environment before installing dependencies
 - [Architecture](docs/architecture.md)
 - [Acceptance criteria](docs/acceptance.md)
 - [Security remediation](docs/security-remediation.md)
+- [Continuous integration](docs/ci.md)
 - [Agent instructions](AGENTS.md)
+
+## Continuous integration
+
+[GitHub Actions CI](https://github.com/hbrindis2pt/propertydesk-python/actions/workflows/ci.yml)
+runs on every branch push and pull requests targeting `main`. It runs all 36
+automated tests and `pip check` on Python 3.11, 3.12, 3.13 and 3.14 on Ubuntu
+and Windows, plus a separate runtime/development dependency security audit.
+Failed test jobs retain diagnostics for 14 days; audit reports are retained
+on every run. CI does not deploy the application or use production credentials.
+
+Manual execution is configured with `workflow_dispatch`; GitHub enables it
+once the workflow exists on the default branch. See [CI configuration](docs/ci.md)
+for environment isolation, action pins, logs, local commands and compatibility
+limitations.
 
 ## Workflow
 
