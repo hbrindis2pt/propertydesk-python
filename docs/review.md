@@ -98,3 +98,79 @@ The pinned FastAPI 0.128.2 requires Starlette below 0.51.0, so forcing only Star
 - The concurrency check is a small local smoke test, not a sustained load or stress test; the specification provides no performance acceptance threshold.
 
 Functional HTTP acceptance checks passed. The browser acceptance gap and dependency audit findings remain unresolved; the earlier readiness recommendation should not be treated as full acceptance.
+
+## Experimental v1.0 release closure — 2026-12-11
+
+This dated addendum supersedes earlier release-readiness recommendations without
+changing their historical test results. The project owner explicitly accepted
+the browser and failure-only CI artifact gaps below for this experimental,
+fictional-data, unauthenticated, local-only release. Accepted limitations are
+**unverified**, not passed tests, and remain work for future verification.
+
+### Repository and automated evidence
+
+- [PR #1](https://github.com/hbrindis2pt/propertydesk-python/pull/1) merged into
+  `main` on 2026-12-11 at 19:06:33 UTC, producing commit
+  `ea5f130452c7f1d048544ef6b8847b1dd531eb49`. Local `main` was synchronized by
+  `git fetch github` and `git merge --ff-only github/main`; no history or
+  existing branches were rewritten or removed. The `origin` remote is the
+  historical local bundle; `github` is the authoritative GitHub remote.
+- [Main push CI run 48854634961](https://github.com/hbrindis2pt/propertydesk-python/actions/runs/48854634961)
+  completed successfully for that exact merge commit: all eight test jobs
+  (Windows/Ubuntu, Python 3.11–3.14) and the dependency security audit passed.
+  The unchanged workflow runs all 36 automated tests and `pip check`, and
+  strictly audits separate runtime and development inventories. Hosted matrix
+  success supersedes the earlier limitation to local Windows/Python 3.14
+  verification; it does not establish browser acceptance.
+- The GitHub API reported `main` as unprotected, no repository rulesets, and no
+  effective branch rules at this review. No protection setting was changed or
+  bypassed. Release documentation is prepared on `chore/v1.0-release-review`,
+  committed there, and may advance `main` only by fast-forward. Existing
+  application code, dependencies, functional requirements and tests are
+  unchanged by release closure.
+- The API query for `workflow_dispatch` runs returned no runs at review time.
+  Manual execution is therefore **not verified**; no successful manual run is
+  claimed. The workflow now exists on the default branch, making dispatch
+  available for later verification.
+- The original dependency findings above are historical; their remediation and
+  security regression evidence are recorded in
+  [security-remediation.md](security-remediation.md). The successful hosted
+  audit is current evidence for the merge commit, not a guarantee against
+  undiscovered vulnerabilities or every platform-specific resolution.
+
+### Explicitly accepted limitations
+
+| Check | Release disposition | Remaining verification |
+|---|---|---|
+| AC-10 / NFR-01 browser acceptance | Accepted limitation; unverified, not passed | Live navigation, search submission/reset, desktop and narrow layouts, visible focus, complete keyboard operation including table scrolling, page overflow, accessibility and assistive-technology checks. Earlier partial rendering checks are not full browser acceptance. |
+| Failure-only CI diagnostic artifacts | Accepted limitation; unverified, not passed | Exercise a genuinely failed hosted job and confirm expected logs/JUnit/Uvicorn artifacts and exclusions. Successful jobs cannot prove this path. No deliberate failing code or workflow change was introduced. |
+| Manual workflow dispatch | No runs available; unverified | Execute and inspect a future manual run; default-branch availability alone is not execution evidence. |
+| Dependency audit scope | Bounded evidence | The audit job covers Ubuntu/Python 3.14 resolutions; platform-specific dependencies such as Windows `colorama` are compatibility-tested by the matrix but not audited by that job. |
+| Existing dependency warnings | Known limitation | The two existing Starlette/HTTPX and AnyIO deprecations remain visible; no dependency change or warning suppression is part of closure. |
+| Runtime and load observations | Bounded evidence | Existing process restart tests do not establish graceful Windows signal handling or sustained production capacity. Native SMB access is deliberately not exercised by security regressions. |
+
+### Final release gate
+
+Local closure verification used the existing environment without installing or
+changing dependencies:
+
+```powershell
+.venv/ci-local/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp=.venv/ci-artifacts/release-v1-tests
+git diff --check
+```
+
+Result: **36 passed, 2 existing deprecation warnings in 6.28 seconds**; no
+skips or expected failures. The whitespace check passed. Test databases were
+isolated temporary fixtures under ignored `.venv/`; no application database or
+test file was modified.
+
+The owner authorized committing the release documentation and publishing an
+annotated `v1.0.0` tag only after successful CI on the **final release commit on
+main**. The merge-commit run above alone does not satisfy that final gate.
+After committing this addendum, verify the main push run's `head_sha` equals
+the release commit and all nine jobs succeed; stop on any new blocking finding.
+Only then create and push the annotated tag pointing to that exact commit.
+The tag annotation will identify the final commit and successful CI run,
+avoiding another documentation commit that would invalidate the verification.
+No deployment is authorized or performed. The v1.1 specification branch starts
+from the tagged main commit; v1.1 documentation remains uncommitted for review.
